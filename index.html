@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hidden Story - Final</title>
+<style>
+body {margin:0; font-family: 'Arial', sans-serif; background:#111; color:#fff; text-align:center; overflow-x:hidden;}
+.section {display:none; padding:50px; min-height:100vh; transition:0.5s; position:relative;}
+.active {display:block;}
+button {padding:10px 20px; margin:10px; cursor:pointer; border:none; border-radius:8px; background:#ff4c4c; color:#fff; font-weight:bold; text-shadow:0 0 6px #ffb3b3;}
+input {padding:10px; border-radius:6px; border:none; margin:10px; width:60%; text-align:center;}
+.hearts {position:fixed; top:0; left:0; width:100%; pointer-events:none;}
+.heart {position:absolute; font-size:24px; animation:float 4s linear infinite; opacity:0.8;}
+@keyframes float {0%{transform:translateY(0);}100%{transform:translateY(-600px); opacity:0;}}
+.glow {text-shadow:0 0 8px #ff4c4c, 0 0 16px #ff99cc; color:#ff69b4;}
+.koofi {font-family: 'Scheherazade', serif; font-size:1.2em;}
+.final {border:3px solid #fff; padding:30px; margin:20px;}
+.box {border:2px solid #fff; padding:20px; margin:20px; cursor:pointer; display:inline-block;}
+</style>
+</head>
+<body>
+
+<!-- Music -->
+<audio id="bgMusic" loop src="https://www.bensound.com/bensound-music/bensound-epic.mp3"></audio>
+<button id="musicControl" onclick="toggleMusic()">🎵 Play Music</button>
+
+<div class="hearts" id="heartsContainer"></div>
+
+<!-- Page 1 - Password -->
+<div class="section active" id="p1">
+  <h1 class="glow">🔒 Enter the Secret</h1>
+  <input type="password" id="codeInput" placeholder="{Enter Code}">
+  <br>
+  <button onclick="checkCode()">Enter</button>
+  <p class="koofi glow">يابنت عمي سليم، الدنيا غريبة وأنتي أجمل شيء فيها</p>
+</div>
+
+<!-- Pages 2-7 Intro / Special -->
+<div class="section" id="p2"><h1 class="glow">مرحبا Anfalos 💫</h1><h2 class="glow">Anfal Malak</h2><p class="glow">مرحبا بك في حكايتنا</p><p class="glow">Not everything is random…</p><button onclick="nextPage(3)">Next</button></div>
+<div class="section" id="p3"><h1 class="glow">Some meetings are written.</h1><button onclick="nextPage(4)">Next</button></div>
+<div class="section" id="p4"><h1 class="glow" id="countdown">Oct 01, 2025</h1><button onclick="nextPage(5)">Next</button></div>
+<div class="section" id="p5"><div class="box glow" onclick="this.innerHTML='You were noticed before you even realized.'">Click</div><button onclick="nextPage(6)">Next</button></div>
+<div class="section" id="p6"><h1 class="glow">22:11 wasn't just a number...</h1><button onclick="nextPage(7)">Next</button></div>
+<div class="section" id="p7"><h1 class="glow">Ready to discover something?</h1><button onclick="nextPage(8)">Start</button></div>
+
+<!-- Questions Pages 8-21 -->
+<div id="questionsContainer"></div>
+
+<!-- Page 22 Final -->
+<div class="section" id="p22">
+  <div class="final glow" id="result"></div>
+  <button onclick="restart()">Restart</button>
+</div>
+
+<script>
+let answers = [];
+const questions = [
+"كيف تشوفي نفسك وقت تكوني وحدك؟",
+"شنو أكثر حاجة تخلي قلبك يرتاح؟",
+"كي واحد يهتم بيك بصدق، وش تحسي؟",
+"وش الحاجة لي تخليك تثقي في شخص؟",
+"كي تتعلقي، تتعلقي بعقلك ولا قلبك؟",
+"وش تخافي تخسري أكثر؟",
+"كي تكوني فرحانة، تحبي تشاركي مع شكون؟",
+"وش الحاجة لي تخليك تبعدي؟",
+"كي تكوني مع شخص مميز، وش يهمك فيه؟",
+"وش تعريفك للراحة؟",
+"كي تكوني مضغوطة، وين تهربي؟",
+"وش الحاجة لي تخليك تبسمي بلا سبب؟",
+"كي واحد يقربلك، كيفاش تختبريه؟",
+"وش أكثر حاجة تحسيها ناقصة؟"
+];
+
+function createQuestionPages(){
+questions.forEach((q,i)=>{
+let d=document.createElement("div");
+d.className="section";
+d.id="p"+(8+i);
+d.innerHTML=`<h2 class="glow">${q}</h2>
+<input id="a${i}" placeholder="اكتب إجابتك هنا">
+<br>
+<button onclick="saveAnswer(${i})">Save</button>
+<button onclick="nextPage(${9+i})">Next</button>`;
+document.getElementById("questionsContainer").appendChild(d);
+});
+}
+createQuestionPages();
+
+function saveAnswer(i){
+answers[i] = document.getElementById("a"+i).value;
+spawnHearts();
+}
+
+function checkCode(){
+let val = document.getElementById("codeInput").value.trim();
+if(val==="Nov2211"){
+spawnHearts();
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById("p2").classList.add("active");
+} else {alert("❌ خطأ! حاول مرة أخرى.");}
+}
+
+function nextPage(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+let el=document.getElementById("p"+id);
+if(el) el.classList.add("active");
+if(id==22) showFinal();
+}
+
+function restart(){location.reload();}
+
+function toggleMusic(){
+let m=document.getElementById("bgMusic");
+m.paused?m.play():m.pause();
+document.getElementById("musicControl").innerText=m.paused?"🎵 Play Music":"🎵 Pause Music";
+}
+
+function spawnHearts(){
+let container=document.getElementById("heartsContainer");
+for(let i=0;i<10;i++){
+let h=document.createElement("div");
+h.className="heart";
+h.style.left=Math.random()*100+"%";
+h.innerText="❤️";
+container.appendChild(h);
+setTimeout(()=>h.remove(),4000);
+}
+}
+
+function showFinal(){
+let r=document.getElementById("result");
+r.innerHTML="";
+questions.forEach((q,i)=>{
+r.innerHTML+=`<p>${q}<br><b>${answers[i]||'...'}</b></p>`;
+});
+r.innerHTML+=`<hr>
+<p class="glow">
+Some answers are not just words…<br>
+They reveal more than what is said…<br>
+And somehow… yours stayed in my mind. 💫
+</p>`;
+}
+
+// Countdown soft glow
+let countdownDate = new Date("Feb 14, 2026 00:00:00").getTime();
+setInterval(()=>{
+let now=new Date().getTime();
+let distance=countdownDate-now;
+let days=Math.floor(distance/(1000*60*60*24));
+let hours=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+let minutes=Math.floor((distance%(1000*60*60))/(1000*60));
+let seconds=Math.floor((distance%(1000*60))/1000);
+let el=document.getElementById("countdown");
+if(el) el.innerText=`Countdown to Valentine: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+},1000);
+
+</script>
+
+</body>
+</html>
